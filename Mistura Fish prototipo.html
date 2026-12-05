@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mistura Fish – Panel (PFS 1)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐟</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f4;--sf:#fff;--tx:#12303a;--mu:#5d7279;--ln:#d5e0dd;--pr:#0f4c5c;--ac:#e0a100;--ok:#1b7f5c;--er:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1d22;--sf:#12292f;--tx:#e6f0ee;--mu:#93aaa9;--ln:#24424a;--pr:#5cc2d1;--ac:#f0b429;--ok:#4fcf9f;--er:#ff7a6b;color-scheme:dark}}
+html,body{height:100%}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:9px 14px;background:var(--pr);color:var(--bg);font-weight:600}
+button.g{background:transparent;color:var(--pr);border:1.5px solid var(--pr)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+input,select{background:var(--sf);border:1.5px solid var(--ln);border-radius:8px;padding:8px 10px;width:100%}
+label{display:block;font-size:13px;color:var(--mu);font-weight:600}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#0f4c5c 60%,#0a2f39)}
+#login form{background:var(--sf);padding:28px;border-radius:14px;width:min(380px,100%);display:grid;gap:14px}
+#login h1{font-size:30px;color:var(--pr)}
+#app{display:none;min-height:100vh}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--pr);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5;overflow-x:auto}
+nav button{flex:1;min-width:84px;border-radius:0;background:transparent;color:#cfe6ea;padding:12px 6px;font-size:13px}
+nav button.on{color:#fff;box-shadow:inset 0 -3px var(--ac)}
+main{padding:16px 16px 84px;max-width:1000px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:14px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kp div{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.kp b{display:block;font-size:24px;color:var(--pr)}.kp span{font-size:13px;color:var(--mu)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mu);font-weight:600;border-bottom:1.5px solid var(--ln);padding:6px}td{padding:7px 6px;border-bottom:1px solid var(--ln)}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--ln)}.ok{color:var(--ok)}.er{color:var(--er)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:9;display:none;max-width:90vw}
+.cu{font-size:12px;color:var(--mu)}
+@media(min-width:760px){nav{top:0;bottom:auto;right:auto;width:190px;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}nav button{text-align:left;padding:13px 16px;font-size:15px}nav button.on{box-shadow:inset 4px 0 var(--ac)}main{margin-left:210px;padding-bottom:30px}#toast{bottom:24px}}
+</style></head><body>
+<section id="login"><form id="lf" autocomplete="off"><h1>Mistura Fish</h1>
+<p style="margin:0;color:var(--mu)">Panel de ventas, inventario y reportes · Ilo</p>
+<div><label for="pw">Contraseña</label><input id="pw" type="password" placeholder="mistura2026"></div>
+<div id="le" class="er" role="alert"></div><button type="submit">Ingresar</button>
+<p class="cu" style="margin:0">CU01 · Demo: contraseña <b>mistura2026</b></p></form></section>
+<div id="app"><nav id="nav"></nav><main id="v"></main></div><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),S=n=>'S/ '+n.toFixed(2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let db={ver:1,last:0,seq:1040,undo:null,
+ ins:[{id:1,n:'Pescado (corvina)',u:'kg',st:12,cp:22},{id:2,n:'Limón',u:'kg',st:20,cp:4.5},{id:3,n:'Cebolla roja',u:'kg',st:15,cp:3},{id:4,n:'Camote',u:'kg',st:10,cp:2.5},{id:5,n:'Ají limo',u:'kg',st:3,cp:18},{id:6,n:'Pulpo',u:'kg',st:5,cp:48}],
+ prov:['Pesquera Ilo SAC','Mercado Central','Agro Moquegua'],
+ pro:[{n:'Ceviche clásico',p:38,r:[[1,.25],[2,.12],[3,.08],[4,.15],[5,.01]]},{n:'Ceviche mixto',p:45,r:[[1,.15],[6,.12],[2,.12],[3,.08]]},{n:'Jalea mixta',p:52,r:[[1,.2],[6,.1],[4,.2]]},{n:'Chicha morada',p:8,r:[]}],
+ ventas:[],compras:[],mermas:[],cid:1};
+const pays=['Efectivo','Yape','Tarjeta'];
+function mkSale(h){const p=db.pro[Math.floor(Math.random()*db.pro.length)],q=1+Math.floor(Math.random()*3);const d=new Date();d.setHours(h??(11+Math.floor(Math.random()*6)),Math.floor(Math.random()*60));
+ return{nro:'1-'+(++db.seq),f:d,prod:p.n,q,tot:p.p*q,pago:pays[Math.floor(Math.random()*3)]}}
+for(let i=0;i<14;i++)db.ventas.push(mkSale());
+const tabs=[['dash','Dashboard'],['ventas','Ventas'],['comp','Compras'],['inv','Inventario'],['rent','Rentabilidad'],['rep','Reportes']];
+let cur='dash',q='';
+function toast(m,e){const t=$('#toast');t.textContent=m;t.style.display='block';t.style.background=e?'var(--er)':'var(--tx)';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200)}
+$('#lf').onsubmit=e=>{e.preventDefault();if($('#pw').value==='mistura2026'){$('#login').style.display='none';$('#app').style.display='block';go('dash')}else $('#le').textContent='Contraseña incorrecta. Inténtalo de nuevo.'};
+function go(t){cur=t;$('#nav').innerHTML=tabs.map(a=>`<button class="${a[0]==t?'on':''}" onclick="go('${a[0]}')">${a[1]}</button>`).join('')+'<button onclick="out()">Salir</button>';draw()}
+function out(){$('#app').style.display='none';$('#login').style.display='grid';$('#pw').value='';$('#le').textContent=''}
+function sync(){const n=Date.now();if(n-db.last<10000){toast('Sincronización reciente: se muestran los datos guardados (A1 · demo 10 s, real 5 min)');return}
+ db.last=n;const hay=new Set(db.ventas.map(v=>v.nro));let add=0,dup=0;
+ const lote=[...Array(3+Math.floor(Math.random()*3))].map(()=>mkSale(),0);
+ lote.push(db.ventas[0],{...mkSale(),anulado:true});
+ lote.forEach(v=>{if(v.anulado||hay.has(v.nro)){dup++;return}db.ventas.unshift(v);hay.add(v.nro);add++;
+  const pr=db.pro.find(p=>p.n==v.prod);pr.r.forEach(([id,c])=>{const i=db.ins.find(x=>x.id==id);i.st=Math.max(0,+(i.st-c*v.q).toFixed(2))})});
+ db.ver++;toast(`${add} ventas nuevas · ${dup} descartadas (duplicadas/anuladas, CU17)`);draw()}
+function cost(p){if(!p.r.length)return null;return p.r.reduce((s,[id,c])=>s+c*db.ins.find(x=>x.id==id).cp,0)}
+const bars=()=>{const h={};db.ventas.forEach(v=>{const k=v.f.getHours();h[k]=(h[k]||0)+v.tot});const m=Math.max(...Object.values(h),1);
+ return '<svg viewBox="0 0 420 130" width="100%" role="img" aria-label="Ventas por hora">'+[...Array(13)].map((_,i)=>{const k=i+10,v=h[k]||0,ht=v/m*90;return `<rect x="${i*32+6}" y="${100-ht}" width="22" height="${ht}" rx="3" fill="var(--pr)"/><text x="${i*32+17}" y="118" font-size="10" text-anchor="middle" fill="var(--mu)">${k}h</text>`}).join('')+'</svg>'};
+function draw(){const v=$('#v'),f=views[cur]();v.innerHTML=f;window.scrollTo(0,0)}
+const views={
+dash(){const t=db.ventas.reduce((s,x)=>s+x.tot,0),c={};db.ventas.forEach(x=>c[x.prod]=(c[x.prod]||0)+x.q);const lead=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+ return `<div class="top"><h2>Resumen de hoy</h2><button onclick="sync()">Sincronizar con Loyverse</button></div>
+ <div class="kp"><div><b>${S(t)}</b><span>Ventas</span></div><div><b>${db.ventas.length}</b><span>N.º de ventas</span></div><div><b>${S(t/db.ventas.length)}</b><span>Ticket promedio</span></div><div><b>${esc(lead[0])}</b><span>Producto líder</span></div></div>
+ <div class="card"><h3>Ventas por hora</h3>${bars()}</div>
+ <p class="cu">CU02 Sincronizar · CU03 Dashboard · RF06 Ventas por hora · Datos de Loyverse simulados en este prototipo</p>`},
+ventas(){const l=db.ventas.filter(x=>(x.nro+x.prod+x.pago).toLowerCase().includes(q.toLowerCase()));
+ return `<div class="top"><h2>Historial de ventas</h2></div><div class="card"><label for="q">Buscar por recibo, producto o pago</label><input id="q" value="${esc(q)}" oninput="q=this.value;ventas2()"><div class="tw" id="tv"></div></div><p class="cu">CU04 Consultar ventas y totales</p>`+(setTimeout(ventas2),'')},
+comp(){const pen=db.compras.filter(c=>c.est!='Recibida');
+ return `<div class="top"><h2>Compras y recepción</h2><button class="g" onclick="undo()">Deshacer última operación</button></div>
+ <form class="card" onsubmit="addC(event)"><h3>Nueva compra</h3><div class="row">
+ <div><label>Proveedor</label><select id="cp">${db.prov.map(p=>`<option>${esc(p)}</option>`)}</select></div>
+ <div><label>Insumo</label><select id="ci">${db.ins.map(i=>`<option value="${i.id}">${esc(i.n)}</option>`)}</select></div>
+ <div><label>Cantidad</label><input id="cq" type="number" step="0.01"></div><div><label>Costo unitario (S/)</label><input id="cc" type="number" step="0.01"></div>
+ <div><label>Pago</label><select id="cg"><option>Contado</option><option>Crédito</option></select></div><button>Guardar compra</button></div></form>
+ <div class="card tw"><h3>Compras</h3><table><tr><th>N.º</th><th>Proveedor</th><th>Insumo</th><th>Pedido</th><th>Estado</th><th>Recepción</th></tr>
+ ${db.compras.map(c=>`<tr><td>${c.id}</td><td>${esc(c.pv)}</td><td>${esc(db.ins.find(i=>i.id==c.ins).n)}</td><td>${c.q}</td><td><span class="tag">${c.est}</span>${c.g=='Crédito'?' <span class="tag">por pagar</span>':''}</td>
+ <td>${c.est=='Recibida'?'—':`<input id="r${c.id}" type="number" step="0.01" value="${c.q}" style="width:80px"> <button onclick="recv(${c.id})">Recibir</button>`}</td></tr>`).join('')||'<tr><td colspan=6>Aún no hay compras. Registra la primera arriba.</td></tr>'}</table></div>
+ <p class="cu">CU07 Registrar compra · CU08 Registrar recepción · CU18 Stock y costo promedio · CU16 Deshacer</p>`},
+inv(){return `<div class="top"><h2>Inventario y mermas</h2><button class="g" onclick="undo()">Deshacer última operación</button></div>
+ <div class="card tw"><h3>Stock actual</h3><table><tr><th>Insumo</th><th>Stock</th><th>Costo prom.</th><th>Conteo físico</th></tr>${db.ins.map(i=>`<tr><td>${esc(i.n)}</td><td>${i.st} ${i.u}</td><td>${S(i.cp)}</td><td><input id="k${i.id}" type="number" step="0.01" style="width:80px"> <button class="g" onclick="cnt(${i.id})">Ajustar</button></td></tr>`).join('')}</table></div>
+ <form class="card" onsubmit="addM(event)"><h3>Registrar merma</h3><div class="row"><div><label>Insumo</label><select id="mi">${db.ins.map(i=>`<option value="${i.id}">${esc(i.n)}</option>`)}</select></div>
+ <div><label>Cantidad</label><input id="mq" type="number" step="0.01"></div><div><label>Motivo</label><select id="mm"><option value="">Elegir…</option><option>Vencimiento</option><option>Preparación</option><option>Accidente</option><option>Otro</option></select></div><button>Registrar merma</button></div></form>
+ <div class="card tw"><h3>Mermas</h3><table><tr><th>Insumo</th><th>Cantidad</th><th>Motivo</th><th>Valor</th></tr>${db.mermas.map(m=>`<tr><td>${esc(m.n)}</td><td>${m.q}</td><td>${m.m}</td><td>${S(m.v)}</td></tr>`).join('')||'<tr><td colspan=4>Sin mermas registradas.</td></tr>'}</table></div>
+ <p class="cu">CU09 Controlar inventario · CU10 Registrar merma · CU16 Deshacer</p>`},
+rent(){return `<div class="top"><h2>Rentabilidad por plato</h2></div><div class="card tw"><table><tr><th>Plato</th><th>Precio</th><th>Costo (escandallo)</th><th>Margen</th><th>%</th></tr>${db.pro.map(p=>{const c=cost(p);return `<tr><td>${esc(p.n)}</td><td>${S(p.p)}</td>${c==null?'<td colspan=3>Sin información de coste</td>':`<td>${S(c)}</td><td>${S(p.p-c)}</td><td class="${(p.p-c)/p.p>.5?'ok':''}">${((p.p-c)/p.p*100).toFixed(0)}%</td>`}</tr>`}).join('')}</table></div>
+ <p class="cu">CU11 Escandallo · CU12 Rentabilidad · El costo usa el costo promedio actual de los insumos; sin receta no se inventa el dato (RNF06)</p>`},
+rep(){return `<div class="top"><h2>Reportes</h2></div><form class="card" onsubmit="rep(event)"><div class="row"><div><label>Desde</label><input id="d1" type="date"></div><div><label>Hasta</label><input id="d2" type="date"></div><button>Generar reporte</button><button type="button" class="g" onclick="csv()">Exportar a Excel (CSV)</button></div></form><div id="ro"></div><p class="cu">CU05 Generar reportes · CU19 Exportar</p>`}};
+function ventas2(){const l=db.ventas.filter(x=>(x.nro+x.prod+x.pago).toLowerCase().includes(q.toLowerCase()));
+ $('#tv').innerHTML=`<table><tr><th>Recibo</th><th>Hora</th><th>Producto</th><th>Cant.</th><th>Pago</th><th>Total</th></tr>${l.map(x=>`<tr><td>${x.nro}</td><td>${x.f.toTimeString().slice(0,5)}</td><td>${esc(x.prod)}</td><td>${x.q}</td><td>${x.pago}</td><td>${S(x.tot)}</td></tr>`).join('')||'<tr><td colspan=6>No hay ventas que coincidan.</td></tr>'}<tr><th colspan=5>Suma de totales</th><th>${S(l.reduce((s,x)=>s+x.tot,0))}</th></tr></table>`}
+function addC(e){e.preventDefault();const q=+$('#cq').value,c=+$('#cc').value;if(!(q>0)||!(c>0)){toast('Indica una cantidad y un costo mayores que 0.',1);return}
+ const o={id:db.cid++,pv:$('#cp').value,ins:+$('#ci').value,q,c,g:$('#cg').value,est:'Pendiente'};db.compras.push(o);db.undo=()=>{db.compras=db.compras.filter(x=>x!==o)};toast('Compra guardada como pendiente de recepción'+(o.g=='Crédito'?' y cuenta por pagar creada':''));draw()}
+function recv(id){const c=db.compras.find(x=>x.id==id),r=+$('#r'+id).value;if(!(r>=0)||isNaN(r)){toast('La cantidad recibida no puede ser negativa.',1);return}
+ const i=db.ins.find(x=>x.id==c.ins),prev={...i},pc={...c};i.cp=+((i.st*i.cp+r*c.c)/(i.st+r||1)).toFixed(2);i.st=+(i.st+r).toFixed(2);c.est=r<c.q?'Recibida parcialmente':'Recibida';c.rec=r;
+ if(r<c.q){c.q=+(c.q-r).toFixed(2)}else c.est='Recibida';db.undo=()=>{Object.assign(i,prev);Object.assign(c,pc)};toast(`Recepción registrada · nuevo stock ${i.st} ${i.u}, costo promedio ${S(i.cp)}`);draw()}
+function addM(e){e.preventDefault();const i=db.ins.find(x=>x.id==$('#mi').value),q=+$('#mq').value,m=$('#mm').value;
+ if(!m){toast('Elige el motivo de la merma.',1);return}if(!(q>0)){toast('La cantidad debe ser mayor que 0.',1);return}if(q>i.st){toast(`La cantidad supera el stock (${i.st} ${i.u}). Corrígela.`,1);return}
+ const o={n:i.n,q,m,v:q*i.cp};i.st=+(i.st-q).toFixed(2);db.mermas.unshift(o);db.undo=()=>{i.st=+(i.st+q).toFixed(2);db.mermas=db.mermas.filter(x=>x!==o)};toast('Merma registrada y stock descontado');draw()}
+function cnt(id){const i=db.ins.find(x=>x.id==id),v=$('#k'+id).value;if(v===''||+v<0){toast('Ingresa un conteo válido.',1);return}const p=i.st;i.st=+v;db.undo=()=>{i.st=p};toast('Ajuste de stock aplicado');draw()}
+function undo(){if(!db.undo){toast('No hay una operación reciente para deshacer.',1);return}db.undo();db.undo=null;toast('Operación deshecha');draw()}
+function rng(){const a=$('#d1').value,b=$('#d2').value;if(a&&b&&b<a){toast('La fecha final es anterior a la inicial.',1);return null}
+ return db.ventas.filter(x=>{const d=x.f.toISOString().slice(0,10);return(!a||d>=a)&&(!b||d<=b)})}
+function rep(e){e.preventDefault();const l=rng();if(!l)return;if(!l.length){$('#ro').innerHTML='<div class="card">No hay ventas en este período.</div>';return}
+ const g={};l.forEach(x=>g[x.pago]=(g[x.pago]||0)+x.tot);$('#ro').innerHTML=`<div class="card"><h3>${l.length} ventas · ${S(l.reduce((s,x)=>s+x.tot,0))}</h3><table><tr><th>Método de pago</th><th>Total</th></tr>${Object.entries(g).map(([k,v])=>`<tr><td>${k}</td><td>${S(v)}</td></tr>`).join('')}</table></div>`}
+function csv(){const l=rng();if(!l||!l.length){toast('No hay ventas para exportar.',1);return}
+ const t='recibo,fecha,producto,cantidad,pago,total\n'+l.map(x=>[x.nro,x.f.toISOString(),x.prod,x.q,x.pago,x.tot].join(',')).join('\n');
+ const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(t);a.download='ventas_mistura_fish.csv';a.click();toast('Exportación generada (en esta vista previa puede requerir abrir la página en una pestaña propia)')}
+</script></body></html>
